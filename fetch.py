@@ -1,6 +1,12 @@
-import os, sys, requests, argparse, json
+import argparse
+import json
+import os
+import sys
 from datetime import datetime, timezone
-from normalize import normalize, dedup
+
+import requests
+
+from normalize import dedup, normalize
 
 URL = "https://threatfox-api.abuse.ch/api/v1/"
 
