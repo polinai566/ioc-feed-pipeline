@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 import fetch
 
 
@@ -117,4 +119,26 @@ def test_08_bad_timestamp_kills_run_at_artifact(cli, stub_post, make_record, cap
     assert captured.err.startswith("artifact failed:")
     assert "first_seen" in captured.err
     assert "42" in captured.err
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"query_status": "ok"},
+        {"query_status": "ok", "data": None},
+        {"query_status": "ok", "data": "abc"},
+        {"query_status": "ok", "data": 5},
+        {"query_status": "ok", "data": {}},
+    ],
+    ids=["missing-key", "null", "string", "int", "empty-dict"],
+)
+def test_09_non_list_data_variants_are_bad_response(cli, stub_post, capsys, body):
+    out = cli()
+    stub_post(body)
+
+    assert fetch.main() == 2
+    captured = capsys.readouterr()
+    assert captured.err.startswith("bad response:")
+    assert "normalize" not in captured.err
     assert not out.exists()

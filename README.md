@@ -6,7 +6,7 @@ Fetches recent IOCs from the abuse.ch ThreatFox feed, normalizes and deduplicate
 gates the run on a threshold and produces a JSON artifact with a meaningful exit code for CI.
 
 **Status: MVP + tests + CI.** Fetch, normalize, dedup, gate and artifact are in place
-(exit codes 0/1/2). 9 offline tests cover the exit-code contract; GitHub Actions runs
+(exit codes 0/1/2). 14 offline tests cover the exit-code contract; GitHub Actions runs
 ruff and pytest on every push to `main` and on pull requests.
 
 ## Pipeline
@@ -68,7 +68,7 @@ is a deliberate MVP simplification.
 
 ```bash
 python -m pip install -r requirements-dev.txt   # runtime deps + pytest + ruff
-python -m pytest                                # 9 tests, offline
+python -m pytest                                # 14 tests, offline
 ruff check .                                    # lint
 ```
 
@@ -89,7 +89,8 @@ Covered exit-code matrix:
 | 7 | record with `ioc: null` | 2, `normalize/dedup failed:`, no artifact |
 | 8 | malformed timestamp | 2, `artifact failed:`, no artifact |
 
-Plus a contract test: a valid JSON body that is not an object maps to 2.
+Plus contract tests: a valid JSON body that is not an object maps to 2, and five non-list
+`data` variants (missing key, null, string, number, empty object) map to 2 at the fetch boundary.
 
 CI (`.github/workflows/ci.yml`): triggers on push to `main` and on pull requests;
 `permissions: contents: read`; concurrency group per workflow + ref with `cancel-in-progress`;
