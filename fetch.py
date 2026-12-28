@@ -1,6 +1,12 @@
-import os, sys, requests, argparse, json
+import argparse
+import json
+import os
+import sys
 from datetime import datetime, timezone
-from normalize import normalize, dedup
+
+import requests
+
+from normalize import dedup, normalize
 
 URL = "https://threatfox-api.abuse.ch/api/v1/"
 
@@ -39,10 +45,16 @@ def fetch(url, auth_key, days=1, timeout=10) -> list:
     response = requests.post(url, headers=headers, json=payload, timeout=timeout)
     response.raise_for_status()
     body = response.json()
+    if not isinstance(body, dict):
+        raise ValueError(f"response body must be a dict, got {type(body).__name__}")
     status = body.get("query_status")
     if status != "ok":
         raise RuntimeError(f"api refused: {status}")
-    return body.get("data") or []
+    data = body.get("data")
+    # API contract: "data" must be a list; falsy non-lists are protocol errors, not empty feeds.
+    if not isinstance(data, list):
+        raise ValueError(f"response data must be a list, got {type(data).__name__}")
+    return data
 
 def parse_args():
     p = argparse.ArgumentParser()
